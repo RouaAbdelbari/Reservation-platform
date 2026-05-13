@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package bookings;
+
+service BookingService {
+  rpc CreateBooking (CreateBookingRequest) returns (BookingResponse);
+  rpc CancelBooking (CancelBookingRequest) returns (BookingResponse);
+  rpc GetBooking    (GetBookingRequest)    returns (BookingResponse);
+  rpc ListBookings  (ListBookingsRequest)  returns (BookingListResponse);
+  rpc GetAvailable  (AvailabilityRequest)  returns (AvailabilityResponse);
+}
+
+message CreateBookingRequest {
+  string user_id   = 1;
+  string resource  = 2;
+  string date      = 3;
+  string time_slot = 4;
+}
+
+message CancelBookingRequest {
+  string booking_id = 1;
+  string user_id    = 2;
+}
+
+message GetBookingRequest {
+  string id = 1;
+}
+
+message ListBookingsRequest {
+  string user_id = 1;
+  string status  = 2;
+}
+
+message AvailabilityRequest {
+  string resource = 1;
+  string date     = 2;
+}
+
+message BookingResponse {
+  string id        = 1;
+  string user_id   = 2;
+  string resource  = 3;
+  string date      = 4;
+  string time_slot = 5;
+  string status    = 6;
+  string message   = 7;
+  bool   success   = 8;
+}
+
+message BookingListResponse {
+  repeated BookingResponse bookings = 1;
+}
+
+message AvailabilityResponse {
+  string resource       = 1;
+  string date           = 2;
+  repeated string slots = 3;
+}

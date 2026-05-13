@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReservaSpace</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f9f7ff;
+            --white: #ffffff;
+            --border: #e8e2ff;
+            --accent: #b5a4f5;
+            --accent-dark: #9b87f0;
+            --pink: #f9b8c8;
+            --green: #a8e6cf;
+            --green-dark: #6dbb9e;
+            --blue: #b8e0ff;
+            --yellow: #ffd6a5;
+            --text: #4a4568;
+            --text-dark: #2d2b4e;
+            --muted: #9e9bbf;
+            --surface: #f4f1ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            border-bottom: 2px solid var(--border);
+            padding: 0 2rem;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 20px rgba(181, 164, 245, 0.1);
+        }
+
+        .logo {
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--accent-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--pink));
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            padding: 0.4rem 1.1rem;
+            font-size: 0.85rem;
+            color: var(--muted);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .user-badge.active {
+            color: var(--accent-dark);
+            border-color: var(--accent);
+            background: #ede9ff;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .user-badge.active .dot {
+            background: var(--green-dark);
+        }
+
+        .app {
+            display: flex;
+            min-height: calc(100vh - 66px);
+        }
+
+        nav {
+            width: 230px;
+            flex-shrink: 0;
+            background: var(--white);
+            border-right: 2px solid var(--border);
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .nav-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 0.6rem 0.75rem 0.3rem;
+            margin-top: 0.3rem;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: var(--surface);
+            color: var(--text-dark);
+        }
+
+        .nav-btn.active {
+            background: var(--surface);
+            color: var(--accent-dark);
+            border: 1.5px solid var(--border);
+        }
+
+        main {
+            flex: 1;
+            padding: 2.5rem 2rem;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .page-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 0.3rem;
+        }
+
+        .page-sub {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+
+        .card {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 20px rgba(181, 164, 245, 0.07);
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 6px 28px rgba(181, 164, 245, 0.14);
+        }
+
+        .card-title {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        input,
+        select {
+            width: 100%;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 0.72rem 1rem;
+            color: var(--text-dark);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input::placeholder {
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(181, 164, 245, 0.12);
+        }
+
+        .btn {
+            padding: 0.72rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #c9bcf8);
+            color: white;
+            box-shadow: 0 4px 14px rgba(181, 164, 245, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(181, 164, 245, 0.45);
+        }
+
+        .btn-danger {
+            background: #fff0f3;
+            color: #e8849a;
+            border: 2px solid #fbd0da;
+        }
+
+        .btn-danger:hover {
+            background: #fbd0da;
+        }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--muted);
+            border: 2px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--border);
+            color: var(--text-dark);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.3rem;
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 0.3rem;
+            margin-bottom: 1.5rem;
+            border: 2px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.6rem;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-family: 'Nunito', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--accent-dark);
+            box-shadow: 0 2px 10px rgba(181, 164, 245, 0.15);
+        }
+
+        .alert {
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            font-size: 0.87rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: none;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .alert.success {
+            background: #e8f8f2;
+            border: 2px solid #b8edd8;
+            color: #3a9b75;
+        }
+
+        .alert.error {
+            background: #fff0f3;
+            border: 2px solid #fbd0da;
+            color: #e8849a;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            padding: 1.3rem;
+            text-align: center;
+            box-shadow: 0 2px 14px rgba(181, 164, 245, 0.07);
+        }
+
+        .stat-card:nth-child(1) {
+            border-top: 4px solid var(--accent);
+        }
+
+        .stat-card:nth-child(2) {
+            border-top: 4px solid var(--green);
+        }
+
+        .stat-card:nth-child(3) {
+            border-top: 4px solid var(--pink);
+        }
+
+        .stat-num {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+            font-weight: 700;
+        }
+
+        .booking-item {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem 1.3rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            box-shadow: 0 2px 12px rgba(181, 164, 245, 0.06);
+            transition: all 0.2s;
+        }
+
+        .booking-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 18px rgba(181, 164, 245, 0.12);
+        }
+
+        .booking-resource {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .booking-meta {
+            color: var(--muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 0.3rem 0.85rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-confirmed {
+            background: #e8f8f2;
+            color: #3a9b75;
+            border: 1.5px solid #b8edd8;
+        }
+
+        .badge-cancelled {
+            background: #fff0f3;
+            color: #e8849a;
+            border: 1.5px solid #fbd0da;
+        }
+
+        .notif-item {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem 1.3rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            box-shadow: 0 2px 12px rgba(181, 164, 245, 0.06);
+            transition: all 0.2s;
+        }
+
+        .notif-item.unread {
+            border-left: 4px solid var(--accent);
+        }
+
+        .notif-icon {
+            font-size: 1.2rem;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border-radius: 10px;
+            flex-shrink: 0;
+            border: 2px solid var(--border);
+        }
+
+        .notif-msg {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .notif-time {
+            font-size: 0.75rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .slots-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .slot {
+            padding: 0.45rem 1.1rem;
+            border-radius: 10px;
+            background: #e8f8f2;
+            color: #3a9b75;
+            border: 2px solid #b8edd8;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .slot:hover {
+            background: var(--green-dark);
+            color: white;
+            border-color: var(--green-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(109, 187, 158, 0.25);
+        }
+
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .user-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 18px;
+            padding: 1.3rem;
+            text-align: center;
+            box-shadow: 0 2px 14px rgba(181, 164, 245, 0.07);
+            transition: all 0.2s;
+        }
+
+        .user-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(181, 164, 245, 0.12);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--pink));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin: 0 auto 0.75rem;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .user-email {
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-top: 0.2rem;
+        }
+
+        .user-id {
+            color: var(--border);
+            font-size: 0.68rem;
+            font-family: monospace;
+            margin-top: 0.4rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .empty-state .big {
+            font-size: 3rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-dot"></div> ReservaSpace
+        </div>
+        <div class="user-badge" id="userBadge">
+            <div class="dot"></div>
+            <span id="userBadgeText">Non connecté</span>
+        </div>
+    </header>
+
+    <div class="app">
+        <nav>
+            <div class="nav-label">Compte</div>
+            <button class="nav-btn active" onclick="showPage('auth')" id="nav-auth"><span>🔐</span> Connexion</button>
+            <div class="nav-label">Espace</div>
+            <button class="nav-btn" onclick="showPage('bookings')" id="nav-bookings"><span>📅</span>
+                Réservations</button>
+            <button class="nav-btn" onclick="showPage('new-booking')" id="nav-new-booking"><span>✨</span>
+                Nouvelle</button>
+            <button class="nav-btn" onclick="showPage('availability')" id="nav-availability"><span>🕐</span>
+                Disponibilités</button>
+            <div class="nav-label">Alertes</div>
+            <button class="nav-btn" onclick="showPage('notifications')" id="nav-notifications">
+                <span>🔔</span> Notifications
+                <span id="notifBadge"
+                    style="display:none;margin-left:auto;background:var(--pink);color:#c85c7a;border-radius:50px;padding:1px 8px;font-size:0.7rem;font-weight:700;border:1.5px solid #f9b8c8;"></span>
+            </button>
+            <div class="nav-label">Infos</div>
+            <button class="nav-btn" onclick="showPage('users')" id="nav-users"><span>👥</span> Utilisateurs</button>
+        </nav>
+
+        <main>
+
+            <!-- AUTH -->
+            <div class="page active" id="page-auth">
+                <div class="page-title">Bienvenue 👋</div>
+                <div class="page-sub">Connectez-vous ou créez votre compte</div>
+                <div class="tabs" style="max-width:480px;">
+                    <button class="tab-btn active" onclick="switchTab('login')">Se connecter</button>
+                    <button class="tab-btn" onclick="switchTab('register')">Créer un compte</button>
+                </div>
+                <div id="tab-login" style="max-width:480px;">
+                    <div class="card">
+                        <div class="card-title">🔑 Connexion</div>
+                        <div id="alert-login" class="alert"></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="login-email"
+                                placeholder="alice@test.com"></div>
+                        <div class="form-group"><label>Mot de passe</label><input type="password" id="login-password"
+                                placeholder="••••••••"></div>
+                        <button class="btn btn-primary btn-full" onclick="login()" id="btn-login">Se connecter</button>
+                    </div>
+                </div>
+                <div id="tab-register" style="max-width:480px;display:none;">
+                    <div class="card">
+                        <div class="card-title">✨ Créer un compte</div>
+                        <div id="alert-register" class="alert"></div>
+                        <div class="form-group"><label>Nom complet</label><input type="text" id="reg-name"
+                                placeholder="Alice Dupont"></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="reg-email"
+                                placeholder="alice@test.com"></div>
+                        <div class="form-group"><label>Mot de passe</label><input type="password" id="reg-password"
+                                placeholder="••••••••"></div>
+                        <button class="btn btn-primary btn-full" onclick="register()" id="btn-register">Créer mon
+                            compte</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOOKINGS -->
+            <div class="page" id="page-bookings">
+                <div class="page-title">Mes Réservations 📅</div>
+                <div class="page-sub">Toutes vos réservations en un coup d'œil</div>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-total">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-confirmed">0</div>
+                        <div class="stat-label">Confirmées</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-cancelled">0</div>
+                        <div class="stat-label">Annulées</div>
+                    </div>
+                </div>
+                <div id="alert-bookings" class="alert"></div>
+                <div id="bookings-list">
+                    <div class="empty-state">
+                        <div class="big">📭</div>Aucune réservation
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW BOOKING -->
+            <div class="page" id="page-new-booking">
+                <div class="page-title">Nouvelle Réservation ✨</div>
+                <div class="page-sub">Réservez une salle ou une ressource</div>
+                <div class="card" style="max-width:520px;">
+                    <div class="card-title">📋 Détails de la réservation</div>
+                    <div id="alert-new-booking" class="alert"></div>
+                    <div class="form-group"><label>Ressource</label>
+                        <select id="book-resource">
+                            <option value="Salle A">🏢 Salle A</option>
+                            <option value="Salle B">🏢 Salle B</option>
+                            <option value="Salle C">🏢 Salle C</option>
+                            <option value="Bureau 1">💼 Bureau 1</option>
+                            <option value="Bureau 2">💼 Bureau 2</option>
+                            <option value="Terrasse">🌿 Terrasse</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Date</label><input type="date" id="book-date"></div>
+                    <div class="form-group"><label>Créneau horaire</label>
+                        <select id="book-slot">
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary btn-full" onclick="createBooking()" id="btn-create-booking">✅
+                        Confirmer la réservation</button>
+                </div>
+            </div>
+
+            <!-- AVAILABILITY -->
+            <div class="page" id="page-availability">
+                <div class="page-title">Disponibilités 🕐</div>
+                <div class="page-sub">Vérifiez les créneaux libres pour une ressource</div>
+                <div class="card" style="max-width:520px;">
+                    <div class="card-title">🔍 Rechercher</div>
+                    <div class="grid-2">
+                        <div class="form-group"><label>Ressource</label>
+                            <select id="avail-resource">
+                                <option value="Salle A">Salle A</option>
+                                <option value="Salle B">Salle B</option>
+                                <option value="Salle C">Salle C</option>
+                                <option value="Bureau 1">Bureau 1</option>
+                                <option value="Bureau 2">Bureau 2</option>
+                                <option value="Terrasse">Terrasse</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Date</label><input type="date" id="avail-date"></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="checkAvailability()">🔍 Vérifier</button>
+                </div>
+                <div id="avail-result" style="display:none;max-width:520px;" class="card">
+                    <div class="card-title">✅ Créneaux disponibles</div>
+                    <div id="avail-slots" class="slots-grid"></div>
+                </div>
+            </div>
+
+            <!-- NOTIFICATIONS -->
+            <div class="page" id="page-notifications">
+                <div class="page-title">Notifications 🔔</div>
+                <div class="page-sub">Vos alertes en temps réel via Kafka</div>
+                <div id="alert-notifs" class="alert"></div>
+                <div id="notifs-list">
+                    <div class="empty-state">
+                        <div class="big">🔕</div>Aucune notification
+                    </div>
+                </div>
+            </div>
+
+            <!-- USERS -->
+            <div class="page" id="page-users">
+                <div class="page-title">Utilisateurs 👥</div>
+                <div class="page-sub">Tous les comptes inscrits sur la plateforme</div>
+                <div id="users-list">
+                    <div class="empty-state">
+                        <div class="big">👤</div>Chargement...
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const API = 'http://localhost:3000/api';
+        let currentUser = null;
+
+        function showPage(name) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.getElementById('nav-' + name).classList.add('active');
+            if (name === 'bookings' && currentUser) loadBookings();
+            if (name === 'notifications' && currentUser) loadNotifications();
+            if (name === 'users') loadUsers();
+        }
+        function switchTab(tab) {
+            document.getElementById('tab-login').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('tab-register').style.display = tab === 'register' ? 'block' : 'none';
+            document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+        }
+        function showAlert(id, msg, type) {
+            const el = document.getElementById(id);
+            el.textContent = msg; el.className = `alert ${type} show`;
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (loading) { btn._text = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span> Chargement...'; btn.disabled = true; }
+            else { btn.innerHTML = btn._text; btn.disabled = false; }
+        }
+        async function register() {
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            if (!name || !email || !password) return showAlert('alert-register', 'Tous les champs sont requis', 'error');
+            setLoading('btn-register', true);
+            try {
+                const res = await fetch(`${API}/users/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) });
+                const data = await res.json();
+                if (data.success) { showAlert('alert-register', '✅ Compte créé ! Connectez-vous.', 'success'); setTimeout(() => switchTab('login'), 1500); }
+                else showAlert('alert-register', data.message, 'error');
+            } catch (e) { showAlert('alert-register', 'Erreur de connexion à l\'API', 'error'); }
+            setLoading('btn-register', false);
+        }
+        async function login() {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!email || !password) return showAlert('alert-login', 'Email et mot de passe requis', 'error');
+            setLoading('btn-login', true);
+            try {
+                const res = await fetch(`${API}/users/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+                const data = await res.json();
+                if (data.success) {
+                    const uRes = await fetch(`${API}/users/${data.user_id}`);
+                    const uData = await uRes.json();
+                    currentUser = { id: data.user_id, name: uData.name, email: uData.email };
+                    document.getElementById('userBadge').classList.add('active');
+                    document.getElementById('userBadgeText').textContent = currentUser.name;
+                    showAlert('alert-login', `✅ Bienvenue ${currentUser.name} !`, 'success');
+                    setTimeout(() => showPage('bookings'), 1000);
+                    loadNotificationCount();
+                } else showAlert('alert-login', data.message, 'error');
+            } catch (e) { showAlert('alert-login', 'Erreur de connexion à l\'API', 'error'); }
+            setLoading('btn-login', false);
+        }
+        async function loadBookings() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API}/bookings?user_id=${currentUser.id}`);
+                const data = await res.json();
+                const list = data.bookings || [];
+                document.getElementById('stat-total').textContent = list.length;
+                document.getElementById('stat-confirmed').textContent = list.filter(b => b.status === 'confirmed').length;
+                document.getElementById('stat-cancelled').textContent = list.filter(b => b.status === 'cancelled').length;
+                const c = document.getElementById('bookings-list');
+                if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="big">📭</div>Aucune réservation pour l\'instant</div>'; return; }
+                c.innerHTML = list.map(b => `
+      <div class="booking-item">
+        <div><div class="booking-resource">🏢 ${b.resource}</div><div class="booking-meta">📅 ${b.date} · 🕐 ${b.time_slot}</div></div>
+        <span class="badge badge-${b.status}">${b.status === 'confirmed' ? '✅ Confirmée' : '❌ Annulée'}</span>
+        ${b.status === 'confirmed' ? `<button class="btn btn-danger" onclick="cancelBooking('${b.id}')">Annuler</button>` : ''}
+      </div>`).join('');
+            } catch (e) { document.getElementById('bookings-list').innerHTML = '<div class="empty-state"><div class="big">⚠️</div>Erreur de chargement</div>'; }
+        }
+        async function createBooking() {
+            if (!currentUser) return showAlert('alert-new-booking', 'Connectez-vous d\'abord', 'error');
+            const resource = document.getElementById('book-resource').value;
+            const date = document.getElementById('book-date').value;
+            const time_slot = document.getElementById('book-slot').value;
+            if (!date) return showAlert('alert-new-booking', 'Sélectionnez une date', 'error');
+            setLoading('btn-create-booking', true);
+            try {
+                const res = await fetch(`${API}/bookings`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: currentUser.id, resource, date, time_slot }) });
+                const data = await res.json();
+                if (data.success) { showAlert('alert-new-booking', '✅ Réservation confirmée !', 'success'); setTimeout(() => showPage('bookings'), 1500); }
+                else showAlert('alert-new-booking', data.message, 'error');
+            } catch (e) { showAlert('alert-new-booking', 'Erreur de connexion', 'error'); }
+            setLoading('btn-create-booking', false);
+        }
+        async function cancelBooking(id) {
+            if (!confirm('Annuler cette réservation ?')) return;
+            try {
+                const res = await fetch(`${API}/bookings/${id}`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: currentUser.id }) });
+                const data = await res.json();
+                if (data.success) loadBookings();
+                else showAlert('alert-bookings', data.message, 'error');
+            } catch (e) { }
+        }
+        async function checkAvailability() {
+            const resource = document.getElementById('avail-resource').value;
+            const date = document.getElementById('avail-date').value;
+            if (!date) return alert('Sélectionnez une date');
+            try {
+                const res = await fetch(`${API}/availability?resource=${encodeURIComponent(resource)}&date=${date}`);
+                const data = await res.json();
+                const slots = data.slots || [];
+                document.getElementById('avail-result').style.display = 'block';
+                const c = document.getElementById('avail-slots');
+                if (!slots.length) c.innerHTML = '<span style="color:#e8849a;font-weight:600;">❌ Aucun créneau disponible</span>';
+                else c.innerHTML = slots.map(s => `<span class="slot" onclick="selectSlot('${s}','${resource}','${date}')">${s}</span>`).join('');
+            } catch (e) { }
+        }
+        function selectSlot(slot, resource, date) {
+            showPage('new-booking');
+            document.getElementById('book-resource').value = resource;
+            document.getElementById('book-date').value = date;
+            document.getElementById('book-slot').value = slot;
+            showAlert('alert-new-booking', `✅ Créneau ${slot} sélectionné — confirmez ci-dessous`, 'success');
+        }
+        async function loadNotifications() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API}/notifications?user_id=${currentUser.id}`);
+                const data = await res.json();
+                const list = data.notifications || [];
+                const icons = { booking_confirmed: '✅', booking_cancelled: '❌', welcome: '🎉' };
+                const c = document.getElementById('notifs-list');
+                if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="big">🔕</div>Aucune notification</div>'; return; }
+                c.innerHTML = list.map(n => `
+      <div class="notif-item ${!n.read ? 'unread' : ''}">
+        <div class="notif-icon">${icons[n.type] || '📢'}</div>
+        <div style="flex:1"><div class="notif-msg">${n.message}</div><div class="notif-time">${new Date(n.created_at).toLocaleString('fr-FR')}</div></div>
+        ${!n.read ? `<button class="btn btn-ghost" style="font-size:0.78rem;padding:0.4rem 0.9rem;" onclick="markRead('${n.id}')">Lu ✓</button>` : '<span style="color:var(--muted);font-size:0.78rem;font-weight:600;">Lu ✓</span>'}
+      </div>`).join('');
+            } catch (e) { }
+        }
+        async function markRead(id) {
+            try { await fetch(`${API}/notifications/${id}/read`, { method: 'PATCH' }); loadNotifications(); loadNotificationCount(); } catch (e) { }
+        }
+        async function loadNotificationCount() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API}/notifications?user_id=${currentUser.id}`);
+                const data = await res.json();
+                const unread = (data.notifications || []).filter(n => !n.read).length;
+                const badge = document.getElementById('notifBadge');
+                unread > 0 ? (badge.style.display = 'inline', badge.textContent = unread) : badge.style.display = 'none';
+            } catch (e) { }
+        }
+        async function loadUsers() {
+            try {
+                const res = await fetch(`${API}/users`);
+                const data = await res.json();
+                const list = data.users || [];
+                const c = document.getElementById('users-list');
+                if (!list.length) { c.innerHTML = '<div class="empty-state"><div class="big">👤</div>Aucun utilisateur</div>'; return; }
+                c.innerHTML = '<div class="user-grid">' + list.map(u => `
+      <div class="user-card">
+        <div class="user-avatar">👤</div>
+        <div class="user-name">${u.name}</div>
+        <div class="user-email">${u.email}</div>
+        <div class="user-id">${u.id.substring(0, 12)}...</div>
+      </div>`).join('') + '</div>';
+            } catch (e) { document.getElementById('users-list').innerHTML = '<div class="empty-state"><div class="big">⚠️</div>Erreur</div>'; }
+        }
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('book-date').value = today;
+        document.getElementById('avail-date').value = today;
+    </script>
+</body>
+
+</html>

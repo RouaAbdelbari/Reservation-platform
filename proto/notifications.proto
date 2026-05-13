@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package notifications;
+
+service NotificationService {
+  rpc GetNotifications (GetNotifRequest) returns (NotifListResponse);
+  rpc MarkAsRead       (MarkReadRequest) returns (NotifResponse);
+}
+
+message GetNotifRequest {
+  string user_id = 1;
+}
+
+message MarkReadRequest {
+  string notif_id = 1;
+}
+
+message NotifResponse {
+  string id         = 1;
+  string user_id    = 2;
+  string type       = 3;
+  string message    = 4;
+  bool   read       = 5;
+  string created_at = 6;
+  bool   success    = 7;
+}
+
+message NotifListResponse {
+  repeated NotifResponse notifications = 1;
+}
