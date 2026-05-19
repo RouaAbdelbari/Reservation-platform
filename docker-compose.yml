@@ -36,14 +36,12 @@ services:
         condition: service_healthy
     entrypoint: ["/bin/sh", "-c"]
     command: >
-      "
-      echo '=== Création des topics Kafka 4 ==='
-      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic booking.created --partitions 1 --replication-factor 1
-      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic booking.cancelled --partitions 1 --replication-factor 1
-      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic user.registered --partitions 1 --replication-factor 1
-      echo '=== Topics créés ==='
+      echo '=== Création des topics Kafka ===' &&
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic booking.created --partitions 1 --replication-factor 1 &&
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic booking.cancelled --partitions 1 --replication-factor 1 &&
+      /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic user.registered --partitions 1 --replication-factor 1 &&
+      echo '=== Topics créés ===' &&
       /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
-      "
     restart: "no"
 
   ms-users:
@@ -51,6 +49,8 @@ services:
       context: .
       dockerfile: ms-users/Dockerfile
     container_name: ms-users
+    ports:
+      - "50051:50051"
     environment:
       PORT: 50051
       KAFKA_BROKER: kafka:9092
@@ -67,6 +67,8 @@ services:
       context: .
       dockerfile: ms-bookings/Dockerfile
     container_name: ms-bookings
+    ports:
+      - "50052:50052"
     environment:
       PORT: 50052
       KAFKA_BROKER: kafka:9092
@@ -82,12 +84,16 @@ services:
       context: .
       dockerfile: ms-notifications/Dockerfile
     container_name: ms-notifications
+    ports:
+      - "50053:50053"
     environment:
       PORT: 50053
       KAFKA_BROKER: kafka:9092
     depends_on:
       kafka:
         condition: service_healthy
+    volumes:
+      - notifications-data:/app/data
     restart: unless-stopped
 
   api-gateway:
@@ -96,7 +102,7 @@ services:
       dockerfile: api-gateway/Dockerfile
     container_name: api-gateway
     ports:
-      - "3000:3000"
+      - "3001:3000"
     environment:
       PORT: 3000
       USERS_HOST: ms-users
@@ -111,3 +117,4 @@ services:
 volumes:
   users-data:
   bookings-data:
+  notifications-data:

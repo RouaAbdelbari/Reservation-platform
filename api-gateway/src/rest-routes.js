@@ -115,6 +115,13 @@ router.get('/availability', async (req, res) => {
 
 // GET /api/notifications?user_id=...
 router.get('/notifications', async (req, res) => {
+    if (!req.query.user_id) {
+        return res.status(400).json({
+            success: false,
+            message: 'Le paramètre query user_id est requis'
+        });
+    }
+
     try {
         const result = await grpcCall(notifsClient, 'GetNotifications', {
             user_id: req.query.user_id || ''

@@ -36,7 +36,10 @@ async function start() {
                 console.error('[ms-users] Erreur démarrage gRPC:', err);
                 process.exit(1);
             }
-            console.log(`[ms-users] Serveur gRPC démarré sur le port ${port}`);
+
+            server.start(); // 🔥 IMPORTANT (fix principal)
+
+            console.log(`[ms-users] gRPC démarré sur 0.0.0.0:${port}`);
         }
     );
 }

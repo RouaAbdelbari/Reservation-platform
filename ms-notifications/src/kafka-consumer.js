@@ -50,7 +50,7 @@ async function startConsumer() {
     // S'abonner aux 3 topics
     await consumer.subscribe({
         topics: ['booking.created', 'booking.cancelled', 'user.registered'],
-        fromBeginning: false
+        fromBeginning: true
     });
 
     await consumer.run({
